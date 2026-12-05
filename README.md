@@ -40,13 +40,15 @@ npm run test          # Vitest — evidence fixtures + pipeline/session tests
 npm run typecheck     # if wrangler types resolve in your environment
 ```
 
-### Full local Worker UI (needs Wrangler local D1; still AI_MODE=mock)
+### Full local Worker UI (Wrangler local D1; AI_MODE=mock; no account token)
+
+Use `--local` so Wrangler does not try to open a remote AI proxy session (which requires `CLOUDFLARE_API_TOKEN`). In mock mode the AI binding is unused.
 
 ```bash
 export AI_MODE=mock
 npm run build:ui
 npx wrangler d1 migrations apply saas-response-desk --local
-npx wrangler dev
+npx wrangler dev --local --ip 127.0.0.1 --port 8787
 # open http://127.0.0.1:8787
 ```
 
@@ -56,7 +58,7 @@ Or split UI/API during development:
 # terminal A
 export AI_MODE=mock
 npx wrangler d1 migrations apply saas-response-desk --local
-npx wrangler dev
+npx wrangler dev --local --ip 127.0.0.1 --port 8787
 # terminal B
 npm run dev           # Vite on :5173 proxies /api → :8787
 ```

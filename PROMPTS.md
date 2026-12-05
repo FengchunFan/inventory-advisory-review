@@ -326,9 +326,20 @@ Return:
 - Playwright smoke is optional and skips when API is unreachable.
 - Did **not** run `wrangler login`, remote D1 create, live Workers AI, publish, or deploy.
 
-## 4. Executed checks (filled after test run)
+## 4. Executed checks (this session)
 
-_Placeholder — updated after `npm install` / `npm test` in this session._
+| Command | Result |
+|---|---|
+| `npm install` | Pass (after bumping `@cloudflare/workers-types` to ^5 for wrangler peer) |
+| `npm run test` (Vitest) | Pass — 17/17 (12 unit evidence + 5 integration) |
+| `npm run typecheck` | Pass |
+| `npm run build:ui` | Pass → `dist/client` |
+| `npx wrangler d1 migrations apply saas-response-desk --local` | Pass (0001_init.sql) |
+| `npx wrangler dev` (default) | Fail without account — remote AI proxy requires `CLOUDFLARE_API_TOKEN` |
+| `npx wrangler dev --local` | Pass — Ready on http://127.0.0.1:8787 |
+| Manual curl smoke (health, load demo, analyze v1/v2, ticket, chat, session isolation) | Pass |
+| `npm run test:e2e` (Playwright) | Not executed (optional; smoke script present, skips if API down) |
+| `wrangler login` / remote D1 create / live Workers AI / deploy / publish | **Not run** (explicitly out of scope) |
 
 ## 5. Human review
 

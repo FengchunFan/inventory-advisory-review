@@ -6,7 +6,7 @@
   "description": "SaaS Response Desk — AI-assisted synthetic vulnerability-response demo on Cloudflare",
   "scripts": {
     "dev": "vite",
-    "dev:worker": "wrangler dev",
+    "dev:worker": "wrangler dev --local --ip 127.0.0.1 --port 8787",
     "build": "npm run build:ui",
     "build:ui": "vite build",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.worker.json --noEmit",
