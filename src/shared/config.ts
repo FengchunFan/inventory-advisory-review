@@ -1,4 +1,4 @@
-/** Central configuration for SaaS Response Desk. */
+/** Central configuration for Inventory Advisory Review. */
 
 export const DEFAULT_AI_MODEL =
   "@cf/meta/llama-3.3-70b-instruct-fp8-fast" as const;
@@ -16,7 +16,7 @@ export const LIMITS = {
   maxTicketServices: 50,
 } as const;
 
-export const SESSION_COOKIE = "srd_session";
+export const SESSION_COOKIE = "iar_session";
 export const SESSION_TTL_DAYS = 14;
 
 export type AiMode = "mock" | "live";

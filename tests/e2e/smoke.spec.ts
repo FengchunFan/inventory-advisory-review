@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 
 /**
  * Optional browser smoke. Requires a running local stack:
- *   AI_MODE=mock npx wrangler d1 migrations apply saas-response-desk --local
+ *   AI_MODE=mock npx wrangler d1 migrations apply inventory-advisory-review --local
  *   AI_MODE=mock npx wrangler dev
  *   npm run build:ui   # or vite proxy workflow
  *

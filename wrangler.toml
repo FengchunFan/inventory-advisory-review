@@ -1,4 +1,4 @@
-name = "saas-response-desk"
+name = "inventory-advisory-review"
 main = "src/worker/index.ts"
 compatibility_date = "2025-03-01"
 compatibility_flags = ["nodejs_compat"]
@@ -11,8 +11,8 @@ not_found_handling = "single-page-application"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "saas-response-desk"
-database_id = "4f8fc7be-a996-4dd4-8c71-ca2590e17b9d"
+database_name = "inventory-advisory-review"
+database_id = "475e03a2-3411-46a8-b9dd-7a90317bc413"
 migrations_dir = "migrations"
 
 [ai]
@@ -29,12 +29,12 @@ AI_MODE = "mock"
 
 # Deployed site: npx wrangler deploy --env production
 [env.production]
-name = "saas-response-desk"
+name = "inventory-advisory-review"
 
 [[env.production.d1_databases]]
 binding = "DB"
-database_name = "saas-response-desk"
-database_id = "4f8fc7be-a996-4dd4-8c71-ca2590e17b9d"
+database_name = "inventory-advisory-review"
+database_id = "475e03a2-3411-46a8-b9dd-7a90317bc413"
 migrations_dir = "migrations"
 
 [env.production.ai]

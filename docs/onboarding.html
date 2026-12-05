@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>SaaS Response Desk — Onboarding</title>
+    <title>Inventory Advisory Review — Onboarding</title>
     <style>
       @page {
         size: A4;
@@ -136,14 +136,14 @@
   </head>
   <body>
     <p class="kicker">Onboarding</p>
-    <h1>SaaS Response Desk</h1>
+    <h1>Inventory Advisory Review</h1>
     <p class="lede">
       A workspace for taking one dependency advisory and comparing it with the
       services that might be running that package. This guide walks through one
       sample case on the live site, then the local and deploy commands.
     </p>
 
-    <div class="url">https://saas-response-desk.fengchun-fan.workers.dev</div>
+    <div class="url">https://inventory-advisory-review.fengchun-fan.workers.dev</div>
 
     <div class="note">
       Confirm the header badge says <strong>AI_MODE=live</strong>. The evidence
@@ -280,7 +280,7 @@
     </p>
     <pre>npm install
 npm run build:ui
-npx wrangler d1 migrations apply saas-response-desk --local
+npx wrangler d1 migrations apply inventory-advisory-review --local
 npx wrangler dev --local --ip 127.0.0.1 --port 8787</pre>
     <p>Open http://127.0.0.1:8787 and use the same buttons as on the live site.</p>
     <pre>npm run test

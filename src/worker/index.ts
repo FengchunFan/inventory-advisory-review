@@ -17,7 +17,7 @@ export default {
     }
 
     return new Response(
-      "SaaS Response Desk worker is running. Build the UI (`npm run build:ui`) or use Vite dev proxy.",
+      "Inventory Advisory Review worker is running. Build the UI (`npm run build:ui`) or use Vite dev proxy.",
       { status: 200, headers: { "Content-Type": "text/plain" } },
     );
   },

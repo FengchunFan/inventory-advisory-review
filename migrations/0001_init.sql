@@ -1,4 +1,4 @@
--- SaaS Response Desk schema (session-scoped cases, immutable snapshots, runs, chat)
+-- Inventory Advisory Review schema (session-scoped cases, immutable snapshots, runs, chat)
 
 CREATE TABLE IF NOT EXISTS sessions (
   id TEXT PRIMARY KEY,

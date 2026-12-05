@@ -1,4 +1,4 @@
-# SaaS Response Desk
+# Inventory Advisory Review
 
 Workspace for triaging a dependency advisory against the integration services that might be running it.
 
@@ -6,9 +6,9 @@ Load an advisory and a dependency inventory, see which services might be affecte
 
 The bundled advisory and services are sample data (`DEMO-2026-001`, `@demo/scim-filter-parser`). They are not a published CVE.
 
-Live site: https://saas-response-desk.fengchun-fan.workers.dev
+Live site: https://inventory-advisory-review.fengchun-fan.workers.dev
 
-The header badge reads **AI_MODE=live**. Briefs and chat replies come from Workers AI (`@cf/meta/llama-3.3-70b-instruct-fp8-fast`). The evidence table is computed in the Worker and does not change when the wording changes. [DEMO.md](DEMO.md) is a walkthrough of that site. [Onboarding](docs/SaaS-Response-Desk-Onboarding.pdf) is the same walkthrough as a PDF.
+The header badge reads **AI_MODE=live**. Briefs and chat replies come from Workers AI (`@cf/meta/llama-3.3-70b-instruct-fp8-fast`). The evidence table is computed in the Worker and does not change when the wording changes. [DEMO.md](DEMO.md) is a walkthrough of that site. [Onboarding](docs/Inventory-Advisory-Review-Onboarding.pdf) is the same walkthrough as a PDF.
 
 ## What it does
 
@@ -43,7 +43,7 @@ To run the same UI locally without calling the model:
 ```bash
 npm install
 npm run build:ui
-npx wrangler d1 migrations apply saas-response-desk --local
+npx wrangler d1 migrations apply inventory-advisory-review --local
 npx wrangler dev --local --ip 127.0.0.1 --port 8787
 ```
 
@@ -59,11 +59,11 @@ You can also upload an inventory JSON file that matches the sample shape in `fix
 
 ## Cloudflare
 
-The deployed Worker is on the account `fengchun_fan@outlook.com`. D1 database `saas-response-desk` (`4f8fc7be-a996-4dd4-8c71-ca2590e17b9d`) holds the cases. Workflow `analysis-workflow` runs each analysis. Workers AI writes the brief and the chat replies.
+The deployed Worker is on the account `fengchun_fan@outlook.com`. D1 database `inventory-advisory-review` (`475e03a2-3411-46a8-b9dd-7a90317bc413`) holds the cases. Workflow `analysis-workflow` runs each analysis. Workers AI writes the brief and the chat replies.
 
 | Piece | Role |
 |---|---|
-| Workers | Serves the UI and the API. Each request is checked against the `srd_session` cookie. |
+| Workers | Serves the UI and the API. Each request is checked against the `iar_session` cookie. |
 | D1 | Stores cases, inventory snapshots, analysis results, and chat. Schema: `migrations/0001_init.sql`. |
 | Workflows | Runs validate, evaluate, brief, and persist. If a workflow cannot be created, the same steps run in the request. |
 | Workers AI | Writes the brief and chat replies when `AI_MODE=live`. |

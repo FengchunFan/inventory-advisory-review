@@ -1,9 +1,9 @@
 {
-  "name": "saas-response-desk",
+  "name": "inventory-advisory-review",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "SaaS Response Desk — AI-assisted synthetic vulnerability-response demo on Cloudflare",
+  "description": "Inventory Advisory Review — compare a dependency advisory with a service inventory on Cloudflare",
   "scripts": {
     "dev": "vite",
     "dev:worker": "wrangler dev --local --ip 127.0.0.1 --port 8787",
@@ -13,7 +13,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "db:local": "wrangler d1 migrations apply saas-response-desk --local",
+    "db:local": "wrangler d1 migrations apply inventory-advisory-review --local",
     "check": "npm run typecheck && npm run test"
   },
   "dependencies": {

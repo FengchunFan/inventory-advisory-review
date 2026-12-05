@@ -171,10 +171,10 @@ export function App() {
     <div className="app">
       <header className="topbar">
         <div className="brand">
-          <h1>SaaS Response Desk</h1>
+          <h1>Inventory Advisory Review</h1>
           <p>
-            Synthetic vulnerability-response workspace for fictional integration
-            services. Demo only — no real CVEs.
+            Compare one dependency advisory with the services that might be
+            running it. Demo only — no real CVEs.
           </p>
         </div>
         <div className="badges">
