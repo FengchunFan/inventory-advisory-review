@@ -24,7 +24,9 @@ test.describe("mock-mode smoke", () => {
   }) => {
     await page.goto("/");
     await expect(page.getByText("AI_MODE=mock")).toBeVisible();
-    await page.getByRole("button", { name: "Load synthetic demo" }).click();
+    await page.getByRole("button", { name: "Load synthetic demos" }).click();
+    await expect(page.getByText("DEMO-2026-002").first()).toBeVisible();
+    await expect(page.getByText("DEMO-2026-003").first()).toBeVisible();
     await page.getByRole("button", { name: "Analyze" }).click();
     await expect(page.getByText("amer-scim-sync", { exact: true })).toBeVisible({
       timeout: 15_000,

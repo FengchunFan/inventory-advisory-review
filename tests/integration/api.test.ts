@@ -59,6 +59,24 @@ describe("HTTP API", () => {
     );
     expect(loaded.status).toBe(201);
     const caseId = String(loaded.body.case_id);
+    const listed = await call(db, "/api/cases", {}, owner);
+    const advisoryIds = (
+      listed.body.cases as Array<{ advisory_id: string }>
+    ).map((row) => row.advisory_id);
+    expect(advisoryIds.sort()).toEqual([
+      "DEMO-2026-001",
+      "DEMO-2026-002",
+      "DEMO-2026-003",
+    ]);
+    const again = await call(
+      db,
+      "/api/demo/load",
+      { method: "POST", body: "{}" },
+      owner,
+    );
+    expect(again.status).toBe(200);
+    const listedAgain = await call(db, "/api/cases", {}, owner);
+    expect(listedAgain.body.cases).toHaveLength(3);
 
     const stranger = await call(db, `/api/cases/${caseId}`);
     expect(stranger.status).toBe(404);

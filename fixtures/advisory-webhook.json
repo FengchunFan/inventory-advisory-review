@@ -1,0 +1,11 @@
+{
+  "id": "DEMO-2026-002",
+  "synthetic": true,
+  "title": "Signature bypass in a fictional webhook verifier",
+  "ecosystem": "npm",
+  "package": "@demo/webhook-signature",
+  "affected_range": ">=1.4.0 <1.6.2",
+  "fixed_version": "1.6.2",
+  "description": "In this fictional scenario, a verifier accepts a signature over a canonicalized body that drops query parameters. Exposure depends on whether an untrusted caller can reach the webhook endpoint.",
+  "source_url": "https://example.com/advisories/DEMO-2026-002"
+}

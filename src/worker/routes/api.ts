@@ -1,7 +1,5 @@
-import advisoryFixture from "../../../fixtures/advisory.json";
-import inventoryV1 from "../../../fixtures/inventory-v1.json";
-import inventoryV2 from "../../../fixtures/inventory-v2.json";
 import { LIMITS, resolveAiMode } from "../../shared/config";
+import { demoByAdvisoryId, SYNTHETIC_DEMOS } from "../../shared/demos";
 import {
   AdvisorySchema,
   ChatMessageInputSchema,
@@ -97,22 +95,56 @@ export async function handleApi(
     }
 
     if (method === "POST" && path === "/api/demo/load") {
-      const advisory = AdvisorySchema.parse(advisoryFixture);
-      const inventory = InventorySchema.parse(inventoryV1);
-      const { caseId, snapshotRowId } = await repo.createDemoCase(
-        env.DB,
-        sessionId,
-        advisory,
-        inventory,
-      );
-      return json(
-        {
+      const existing = await repo.listCases(env.DB, sessionId);
+      const rows = (existing.results ?? []) as Array<{
+        id: string;
+        advisory_id: string | null;
+      }>;
+      const cases: Array<{
+        case_id: string;
+        snapshot_row_id?: string;
+        snapshot_id: string;
+        advisory_id: string;
+        created: boolean;
+      }> = [];
+      let createdCount = 0;
+      for (const [index, demo] of SYNTHETIC_DEMOS.entries()) {
+        const found = rows.find((row) => row.advisory_id === demo.advisory.id);
+        if (found) {
+          cases.push({
+            case_id: found.id,
+            snapshot_id: demo.inventory.snapshot_id,
+            advisory_id: demo.advisory.id,
+            created: false,
+          });
+          continue;
+        }
+        const { caseId, snapshotRowId } = await repo.createDemoCase(
+          env.DB,
+          sessionId,
+          demo.advisory,
+          demo.inventory,
+          new Date(Date.now() + index).toISOString(),
+        );
+        createdCount += 1;
+        cases.push({
           case_id: caseId,
           snapshot_row_id: snapshotRowId,
-          snapshot_id: inventory.snapshot_id,
-          advisory_id: advisory.id,
+          snapshot_id: demo.inventory.snapshot_id,
+          advisory_id: demo.advisory.id,
+          created: true,
+        });
+      }
+      const primary = cases[0];
+      return json(
+        {
+          case_id: primary?.case_id,
+          snapshot_row_id: primary?.snapshot_row_id,
+          snapshot_id: primary?.snapshot_id,
+          advisory_id: primary?.advisory_id,
+          cases,
         },
-        { status: 201 },
+        { status: createdCount > 0 ? 201 : 200 },
         setCookie,
       );
     }
@@ -149,16 +181,23 @@ export async function handleApi(
       }
 
       if (method === "POST" && rest === "/snapshots/demo-v2") {
-        const inventory = InventorySchema.parse(inventoryV2);
+        const current = await repo.getCase(env.DB, caseId, sessionId);
+        const advisory = current
+          ? AdvisorySchema.parse(JSON.parse(current.advisory_json))
+          : null;
+        const demo = advisory ? demoByAdvisoryId(advisory.id) : undefined;
+        if (!demo) {
+          return err(404, "No updated demo snapshot for this case", setCookie);
+        }
         const snapshotRowId = await repo.addSnapshot(
           env.DB,
           caseId,
-          inventory,
+          demo.updatedInventory,
         );
         return json(
           {
             snapshot_row_id: snapshotRowId,
-            snapshot_id: inventory.snapshot_id,
+            snapshot_id: demo.updatedInventory.snapshot_id,
           },
           { status: 201 },
           setCookie,

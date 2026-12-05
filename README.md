@@ -4,7 +4,7 @@ Workspace for triaging a dependency advisory against the integration services th
 
 Load an advisory and a dependency inventory, see which services might be affected, ask follow-up questions, and draft a remediation ticket for the service owner. Assessments are based on the inventory you submit. A version match is not proof that the service is exploitable, that a fix has been deployed, or that the case can be closed.
 
-The bundled advisory and services are sample data (`DEMO-2026-001`, `@demo/scim-filter-parser`). They are not a published CVE.
+**Load synthetic demos** adds three sample cases when they are not already in the session: `DEMO-2026-001` (`@demo/scim-filter-parser`), `DEMO-2026-002` (`@demo/webhook-signature`), and `DEMO-2026-003` (`@demo/jwt-claim-guard`). None of them is a published CVE. The walkthrough below uses the first case. **Load updated demo snapshot** attaches the newer inventory for whichever case is selected.
 
 Live site: https://inventory-advisory-review.fengchun-fan.workers.dev
 
@@ -36,7 +36,7 @@ Local `wrangler dev` keeps `AI_MODE=mock` and returns the sample replies in `src
 
 ## How to use
 
-Open the live site and use **Load synthetic demo** → **Analyze** → a follow-up in chat → **Draft ticket** → **Load updated demo snapshot** → **Analyze** again. Refresh keeps the case and the chat.
+Open the live site and use **Load synthetic demos** → **Analyze** → a follow-up in chat → **Draft ticket** → **Load updated demo snapshot** → **Analyze** again. The case list holds all three samples. Refresh keeps the cases and the chat.
 
 To run the same UI locally without calling the model:
 

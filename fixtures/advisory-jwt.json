@@ -1,0 +1,11 @@
+{
+  "id": "DEMO-2026-003",
+  "synthetic": true,
+  "title": "Claim confusion in a fictional JWT guard",
+  "ecosystem": "npm",
+  "package": "@demo/jwt-claim-guard",
+  "affected_range": ">=4.0.0 <4.2.1",
+  "fixed_version": "4.2.1",
+  "description": "In this fictional scenario, a guard treats a nested claim as the subject when the token uses an unexpected audience. Exposure depends on whether unverified tokens reach the guard.",
+  "source_url": "https://example.com/advisories/DEMO-2026-003"
+}

@@ -4,7 +4,7 @@ Walkthrough of the sample advisory `DEMO-2026-001` on the live site, https://inv
 
 ## First inventory
 
-Click **Load synthetic demo**, then **Analyze**.
+Click **Load synthetic demos**. Three cases appear. This walkthrough uses `DEMO-2026-001`. `DEMO-2026-002` is a webhook verifier, and `DEMO-2026-003` is a JWT guard. Select the first case, then **Analyze**.
 
 Five services are in the inventory. Two have a fresh install inside `>=2.0.0 <2.4.3`. APAC reports `2.4.3`, the fixed version, which sits outside the range. The legacy bridge has no installed version, and the audit exporter was last observed more than seven days before `as_of`, so both stay unknown.
 

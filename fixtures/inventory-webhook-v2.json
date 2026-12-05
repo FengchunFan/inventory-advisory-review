@@ -1,0 +1,97 @@
+{
+  "snapshot_id": "webhook-v2",
+  "as_of": "2026-12-04T13:00:00Z",
+  "services": [
+    {
+      "id": "billing-webhook-gateway",
+      "name": "Billing webhook gateway",
+      "region": "AMER",
+      "owner": "payments-amer@example.com",
+      "internet_exposed": true,
+      "business_criticality": "high",
+      "observed_at": "2026-12-04T12:40:00Z",
+      "inventory_complete": true,
+      "dependencies": [
+        {
+          "ecosystem": "npm",
+          "name": "@demo/webhook-signature",
+          "version": "1.6.2",
+          "relationship": "direct"
+        }
+      ]
+    },
+    {
+      "id": "partner-event-relay",
+      "name": "Partner event relay",
+      "region": "EMEA",
+      "owner": "partnerships@example.com",
+      "internet_exposed": true,
+      "business_criticality": "high",
+      "observed_at": "2026-12-04T10:00:00Z",
+      "inventory_complete": true,
+      "dependencies": [
+        {
+          "ecosystem": "npm",
+          "name": "@demo/webhook-signature",
+          "version": "1.6.2",
+          "relationship": "direct"
+        }
+      ]
+    },
+    {
+      "id": "checkout-notifier",
+      "name": "Checkout notification worker",
+      "region": "EMEA",
+      "owner": "checkout-emea@example.com",
+      "internet_exposed": false,
+      "business_criticality": "medium",
+      "observed_at": "2026-12-04T09:00:00Z",
+      "inventory_complete": true,
+      "dependencies": [
+        {
+          "ecosystem": "npm",
+          "name": "@demo/webhook-signature",
+          "version": "1.2.0",
+          "relationship": "direct"
+        }
+      ]
+    },
+    {
+      "id": "analytics-collector",
+      "name": "Product analytics collector",
+      "region": "APAC",
+      "owner": "data-platform@example.com",
+      "internet_exposed": false,
+      "business_criticality": "medium",
+      "observed_at": "2026-12-03T18:00:00Z",
+      "inventory_complete": true,
+      "dependencies": [
+        {
+          "ecosystem": "npm",
+          "name": "@demo/webhook-signature",
+          "version": "1.4.9",
+          "relationship": "transitive",
+          "via": ["@demo/event-bus@3.2.1"]
+        }
+      ]
+    },
+    {
+      "id": "archive-exporter",
+      "name": "Billing archive exporter",
+      "region": "AMER",
+      "owner": "storage-ops@example.com",
+      "internet_exposed": false,
+      "business_criticality": "low",
+      "observed_at": "2026-12-04T08:00:00Z",
+      "inventory_complete": false,
+      "dependencies": [
+        {
+          "ecosystem": "npm",
+          "name": "@demo/webhook-signature",
+          "version": null,
+          "relationship": "direct"
+        }
+      ]
+    }
+  ]
+}

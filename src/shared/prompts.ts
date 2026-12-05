@@ -95,8 +95,25 @@ export const MOCK_BRIEF_V1 = `Two services have fresh dependency versions within
 
 export const MOCK_BRIEF_V2 = `The new AMER inventory reports 2.4.3, so its dependency is outside this advisory's affected range. That verifies a change in reported inventory, not deployment or runtime remediation. The case should remain open: the EMEA worker still matches the affected range, two services have unresolved evidence gaps, and deployment/regression evidence is absent. Do not treat this as all fixed or confirmed safe. Evidence: inventory-v2/services/amer-scim-sync; DEMO-2026-001.`;
 
+export const MOCK_BRIEF_WEBHOOK_V1 = `Two services have a fresh install of @demo/webhook-signature inside >=1.4.0 <1.6.2. Billing webhook gateway is directly on 1.5.4 and is reported internet-facing; contact payments-amer@example.com. Product analytics collector reaches 1.4.9 transitively through @demo/event-bus@3.2.1; contact data-platform@example.com. Partner event relay reports 1.6.2 and checkout notifier reports 1.2.0, both outside this range. Billing archive exporter has no installed version, so it stays unknown. These are dependency-based findings. Evidence: webhook-v1/services/billing-webhook-gateway; webhook-v1/services/analytics-collector; DEMO-2026-002.`;
+
+export const MOCK_BRIEF_WEBHOOK_V2 = `The billing gateway now reports 1.6.2, outside this advisory's range. That is a change in reported inventory, not proof the service was redeployed. Product analytics collector is still potentially affected through @demo/event-bus@3.2.1 at 1.4.9. The archive exporter is still unknown. Do not close the case. Evidence: webhook-v2/services/billing-webhook-gateway; DEMO-2026-002.`;
+
+export const MOCK_BRIEF_JWT_V1 = `Admin console API reports @demo/jwt-claim-guard 4.1.0, inside >=4.0.0 <4.2.1, and is internet-facing; contact admin-platform@example.com. Edge authentication proxy reports 4.2.1 and the mobile backend reports 3.9.8, both outside the range. The nightly batch signer has no installed version, and the token audit sidecar was observed more than seven days before as_of, so both stay unknown. Evidence: jwt-v1/services/admin-console; DEMO-2026-003.`;
+
+export const MOCK_BRIEF_JWT_V2 = `Admin console API now reports 4.2.1, so that row is outside the affected range. No service is potentially affected in this inventory. The batch signer and the audit sidecar are still unknown, so the case stays open. A reported version change is not proof of deployment. Evidence: jwt-v2/services/admin-console; DEMO-2026-003.`;
+
+const MOCK_BRIEFS: Record<string, string> = {
+  "inventory-v1": MOCK_BRIEF_V1,
+  "inventory-v2": MOCK_BRIEF_V2,
+  "webhook-v1": MOCK_BRIEF_WEBHOOK_V1,
+  "webhook-v2": MOCK_BRIEF_WEBHOOK_V2,
+  "jwt-v1": MOCK_BRIEF_JWT_V1,
+  "jwt-v2": MOCK_BRIEF_JWT_V2,
+};
+
 export function mockBriefForSnapshot(snapshotId: string): string {
-  return snapshotId === "inventory-v2" ? MOCK_BRIEF_V2 : MOCK_BRIEF_V1;
+  return MOCK_BRIEFS[snapshotId] ?? MOCK_BRIEF_V1;
 }
 
 export function mockChatReply(

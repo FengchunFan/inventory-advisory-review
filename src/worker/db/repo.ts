@@ -18,7 +18,7 @@ export async function listCases(db: D1Database, sessionId: string) {
     .prepare(
       `SELECT id, title, status, created_at, updated_at,
         json_extract(advisory_json, '$.id') AS advisory_id
-       FROM cases WHERE session_id = ? ORDER BY updated_at DESC`,
+       FROM cases WHERE session_id = ? ORDER BY updated_at DESC, id ASC`,
     )
     .bind(sessionId)
     .all();
@@ -47,8 +47,8 @@ export async function createDemoCase(
   sessionId: string,
   advisory: Advisory,
   inventory: Inventory,
+  now = new Date().toISOString(),
 ): Promise<{ caseId: string; snapshotRowId: string }> {
-  const now = new Date().toISOString();
   const caseId = generateId("case");
   const snapshotRowId = generateId("snap");
 

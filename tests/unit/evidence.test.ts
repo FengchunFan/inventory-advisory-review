@@ -48,6 +48,36 @@ describe("deterministic evidence engine", () => {
     expect(toExpectedProjection(result)).toEqual(expectedV2);
   });
 
+  it("scores the webhook and jwt sample inventories", () => {
+    const webhook = loadJson<Advisory>("advisory-webhook.json");
+    const webhookV1 = loadJson<Inventory>("inventory-webhook-v1.json");
+    const webhookV2 = loadJson<Inventory>("inventory-webhook-v2.json");
+    expect(evaluateInventory(webhook, webhookV1, "run_wh_v1").summary).toMatchObject({
+      potentially_affected: 2,
+      not_in_affected_range: 2,
+      unknown: 1,
+    });
+    expect(evaluateInventory(webhook, webhookV2, "run_wh_v2").summary).toMatchObject({
+      potentially_affected: 1,
+      not_in_affected_range: 3,
+      unknown: 1,
+    });
+
+    const jwt = loadJson<Advisory>("advisory-jwt.json");
+    const jwtV1 = loadJson<Inventory>("inventory-jwt-v1.json");
+    const jwtV2 = loadJson<Inventory>("inventory-jwt-v2.json");
+    expect(evaluateInventory(jwt, jwtV1, "run_jwt_v1").summary).toMatchObject({
+      potentially_affected: 1,
+      not_in_affected_range: 2,
+      unknown: 2,
+    });
+    expect(evaluateInventory(jwt, jwtV2, "run_jwt_v2").summary).toMatchObject({
+      potentially_affected: 0,
+      not_in_affected_range: 3,
+      unknown: 2,
+    });
+  });
+
   it("applies stable-version boundaries", () => {
     const cases: Array<[string, string]> = [
       ["1.9.9", "outside_range"],

@@ -1,0 +1,96 @@
+{
+  "snapshot_id": "jwt-v2",
+  "as_of": "2026-12-04T13:00:00Z",
+  "services": [
+    {
+      "id": "edge-auth-proxy",
+      "name": "Edge authentication proxy",
+      "region": "AMER",
+      "owner": "edge-security@example.com",
+      "internet_exposed": true,
+      "business_criticality": "high",
+      "observed_at": "2026-12-04T11:00:00Z",
+      "inventory_complete": true,
+      "dependencies": [
+        {
+          "ecosystem": "npm",
+          "name": "@demo/jwt-claim-guard",
+          "version": "4.2.1",
+          "relationship": "direct"
+        }
+      ]
+    },
+    {
+      "id": "admin-console",
+      "name": "Admin console API",
+      "region": "AMER",
+      "owner": "admin-platform@example.com",
+      "internet_exposed": true,
+      "business_criticality": "high",
+      "observed_at": "2026-12-04T12:45:00Z",
+      "inventory_complete": true,
+      "dependencies": [
+        {
+          "ecosystem": "npm",
+          "name": "@demo/jwt-claim-guard",
+          "version": "4.2.1",
+          "relationship": "direct"
+        }
+      ]
+    },
+    {
+      "id": "mobile-bff",
+      "name": "Mobile backend for frontend",
+      "region": "EMEA",
+      "owner": "mobile-emea@example.com",
+      "internet_exposed": true,
+      "business_criticality": "medium",
+      "observed_at": "2026-12-04T09:00:00Z",
+      "inventory_complete": true,
+      "dependencies": [
+        {
+          "ecosystem": "npm",
+          "name": "@demo/jwt-claim-guard",
+          "version": "3.9.8",
+          "relationship": "direct"
+        }
+      ]
+    },
+    {
+      "id": "batch-signer",
+      "name": "Nightly token batch signer",
+      "region": "APAC",
+      "owner": "crypto-ops@example.com",
+      "internet_exposed": false,
+      "business_criticality": "medium",
+      "observed_at": "2026-12-04T08:00:00Z",
+      "inventory_complete": false,
+      "dependencies": [
+        {
+          "ecosystem": "npm",
+          "name": "@demo/jwt-claim-guard",
+          "version": null,
+          "relationship": "direct"
+        }
+      ]
+    },
+    {
+      "id": "audit-sidecar",
+      "name": "Token audit sidecar",
+      "region": "EMEA",
+      "owner": "security-ops@example.com",
+      "internet_exposed": false,
+      "business_criticality": "low",
+      "observed_at": "2026-11-20T12:00:00Z",
+      "inventory_complete": true,
+      "dependencies": [
+        {
+          "ecosystem": "npm",
+          "name": "@demo/jwt-claim-guard",
+          "version": "4.0.5",
+          "relationship": "direct"
+        }
+      ]
+    }
+  ]
+}

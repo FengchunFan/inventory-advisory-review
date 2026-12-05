@@ -105,6 +105,7 @@ export function App() {
       `/api/cases/${caseId}/chat`,
     );
     setMessages(chat.messages);
+    setTicket(null);
     const cmp = await api<{
       comparisons: Array<{ run: RunRow; result: EvidenceResult | null }>;
     }>(`/api/cases/${caseId}/compare`);
@@ -118,6 +119,20 @@ export function App() {
       result: EvidenceResult | null;
     }>(`/api/cases/${caseId}/runs/${runId}`);
     setResult(data.result);
+    if (data.result) {
+      setSelectedService((current) => {
+        if (data.result?.services.some((s) => s.service_id === current)) {
+          return current;
+        }
+        return (
+          data.result?.services.find(
+            (s) => s.assessment === "potentially_affected",
+          )?.service_id ??
+          data.result?.services[0]?.service_id ??
+          current
+        );
+      });
+    }
     setBrief(data.run.brief_text ?? null);
     setBriefStatus(data.run.brief_status);
     setSelectedRunId(runId);
@@ -203,7 +218,7 @@ export function App() {
             })
           }
         >
-          Load synthetic demo
+          Load synthetic demos
         </button>
         <button
           className="btn"
@@ -335,7 +350,7 @@ export function App() {
           <h2>Cases</h2>
           <ul className="case-list">
             {cases.length === 0 && (
-              <li className="meta">No cases yet — load the synthetic demo.</li>
+              <li className="meta">No cases yet — load the synthetic demos.</li>
             )}
             {cases.map((c) => (
               <li key={c.id}>
