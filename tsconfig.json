@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "types": ["vite/client", "@cloudflare/workers-types"]
+  },
+  "include": ["src/client", "src/shared", "tests", "vite.config.ts", "vitest.config.ts"],
+  "exclude": ["src/worker/workflow/AnalysisWorkflow.ts"]
+}

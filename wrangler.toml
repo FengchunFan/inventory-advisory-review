@@ -1,0 +1,34 @@
+name = "saas-response-desk"
+main = "src/worker/index.ts"
+compatibility_date = "2025-03-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Static assets built by Vite (npm run build:ui)
+[assets]
+directory = "./dist/client"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+# Placeholder — replace with your D1 database id after:
+#   npx wrangler d1 create saas-response-desk
+[[d1_databases]]
+binding = "DB"
+database_name = "saas-response-desk"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+[ai]
+binding = "AI"
+
+[[workflows]]
+name = "analysis-workflow"
+binding = "ANALYSIS_WORKFLOW"
+class_name = "AnalysisWorkflow"
+
+[vars]
+AI_MODE = "mock"
+# SESSION_SECURE_COOKIE = "true"  # set in production HTTPS
+
+# Account-specific; leave unset for local mock. For live Workers AI:
+# AI_MODE = "live"
+# and ensure the worker is deployed/run with AI binding enabled.

@@ -1,0 +1,99 @@
+{
+  "snapshot_id": "inventory-v2",
+  "as_of": "2026-12-04T13:00:00Z",
+  "services": [
+    {
+      "id": "amer-scim-sync",
+      "name": "AMER SCIM provisioning bridge",
+      "region": "AMER",
+      "owner": "identity-amer@example.com",
+      "internet_exposed": true,
+      "business_criticality": "high",
+      "observed_at": "2026-12-04T12:30:00Z",
+      "inventory_complete": true,
+      "dependencies": [
+        {
+          "ecosystem": "npm",
+          "name": "@demo/scim-filter-parser",
+          "version": "2.4.3",
+          "relationship": "direct"
+        }
+      ]
+    },
+    {
+      "id": "emea-slack-worker",
+      "name": "EMEA Slack lifecycle automation worker",
+      "region": "EMEA",
+      "owner": "collaboration-emea@example.com",
+      "internet_exposed": false,
+      "business_criticality": "medium",
+      "observed_at": "2026-12-04T09:00:00Z",
+      "inventory_complete": true,
+      "dependencies": [
+        {
+          "ecosystem": "npm",
+          "name": "@demo/scim-filter-parser",
+          "version": "2.3.9",
+          "relationship": "transitive",
+          "via": [
+            "@demo/lifecycle-sdk@1.8.0"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "apac-directory-sync",
+      "name": "APAC directory synchronization worker",
+      "region": "APAC",
+      "owner": "identity-apac@example.com",
+      "internet_exposed": false,
+      "business_criticality": "high",
+      "observed_at": "2026-12-04T08:00:00Z",
+      "inventory_complete": true,
+      "dependencies": [
+        {
+          "ecosystem": "npm",
+          "name": "@demo/scim-filter-parser",
+          "version": "2.4.3",
+          "relationship": "direct"
+        }
+      ]
+    },
+    {
+      "id": "legacy-sso-bridge",
+      "name": "Legacy SSO provisioning bridge",
+      "region": "AMER",
+      "owner": "legacy-platform@example.com",
+      "internet_exposed": true,
+      "business_criticality": "high",
+      "observed_at": "2026-12-04T07:00:00Z",
+      "inventory_complete": false,
+      "dependencies": [
+        {
+          "ecosystem": "npm",
+          "name": "@demo/scim-filter-parser",
+          "version": null,
+          "relationship": "direct"
+        }
+      ]
+    },
+    {
+      "id": "emea-audit-exporter",
+      "name": "EMEA audit export integration",
+      "region": "EMEA",
+      "owner": "security-ops-emea@example.com",
+      "internet_exposed": false,
+      "business_criticality": "medium",
+      "observed_at": "2026-11-20T12:00:00Z",
+      "inventory_complete": true,
+      "dependencies": [
+        {
+          "ecosystem": "npm",
+          "name": "@demo/scim-filter-parser",
+          "version": "2.4.1",
+          "relationship": "direct"
+        }
+      ]
+    }
+  ]
+}

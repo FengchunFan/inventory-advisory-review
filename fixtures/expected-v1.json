@@ -1,0 +1,42 @@
+{
+  "snapshot_id": "inventory-v1",
+  "as_of": "2026-12-04T12:00:00Z",
+  "summary": {
+    "total_services": 5,
+    "potentially_affected": 2,
+    "not_in_affected_range": 1,
+    "unknown": 2
+  },
+  "services": [
+    {
+      "service_id": "amer-scim-sync",
+      "version_match": "affected_range",
+      "coverage": "fresh",
+      "assessment": "potentially_affected"
+    },
+    {
+      "service_id": "emea-slack-worker",
+      "version_match": "affected_range",
+      "coverage": "fresh",
+      "assessment": "potentially_affected"
+    },
+    {
+      "service_id": "apac-directory-sync",
+      "version_match": "outside_range",
+      "coverage": "fresh",
+      "assessment": "not_in_affected_range"
+    },
+    {
+      "service_id": "legacy-sso-bridge",
+      "version_match": "unknown",
+      "coverage": "missing",
+      "assessment": "unknown"
+    },
+    {
+      "service_id": "emea-audit-exporter",
+      "version_match": "affected_range",
+      "coverage": "stale",
+      "assessment": "unknown"
+    }
+  ]
+}

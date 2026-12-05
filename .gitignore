@@ -1,0 +1,13 @@
+node_modules/
+dist/
+dist-client/
+dist-worker/
+.wrangler/
+.dev.vars
+*.log
+playwright-report/
+test-results/
+.DS_Store
+.env
+.env.*
+!.env.example
