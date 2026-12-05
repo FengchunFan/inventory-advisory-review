@@ -6,6 +6,10 @@ Load an advisory and a dependency inventory, see which services might be affecte
 
 The bundled advisory and services are sample data (`DEMO-2026-001`, `@demo/scim-filter-parser`). They are not a published CVE.
 
+Live site: https://saas-response-desk.fengchun-fan.workers.dev
+
+The header badge reads **AI_MODE=live**. Briefs and chat replies come from Workers AI (`@cf/meta/llama-3.3-70b-instruct-fp8-fast`). The evidence table is computed in the Worker and does not change when the wording changes. [DEMO.md](DEMO.md) is a walkthrough of that site. [Onboarding](docs/SaaS-Response-Desk-Onboarding.pdf) is the same walkthrough as a PDF.
+
 ## What it does
 
 1. Open a case from an advisory and an npm inventory.
@@ -23,14 +27,18 @@ React UI
   → Worker API
        → D1                  cases, inventory snapshots, analysis runs, chat
        → Workflows           validate → evaluate → brief → persist
-       → Workers AI          brief and chat, when AI_MODE=live
+       → Workers AI          brief and chat on the deployed site
 ```
 
-Version matching lives in `src/shared/evidence.ts`. It sets `version_match`, `coverage`, and `assessment`. The model writes the explanation and cannot change counts, owners, or evidence. If the model is unavailable, the evidence table remains and the brief is marked unavailable.
+Version matching lives in `src/shared/evidence.ts`. It sets `version_match`, `coverage`, and `assessment`. The model writes the explanation. It cannot change counts, owners, or evidence. If the model is unavailable, the evidence table remains and the brief is marked unavailable.
 
-`AI_MODE=mock` is the default in `wrangler.toml`. Mock mode does not call Workers AI. It returns the sample replies in `src/shared/prompts.ts`. The badge in the header shows the active mode.
+Local `wrangler dev` keeps `AI_MODE=mock` and returns the sample replies in `src/shared/prompts.ts`. The deployed environment is `[env.production]` in `wrangler.toml`, with `AI_MODE=live`.
 
 ## How to use
+
+Open the live site and use **Load synthetic demo** → **Analyze** → a follow-up in chat → **Draft ticket** → **Load updated demo snapshot** → **Analyze** again. Refresh keeps the case and the chat.
+
+To run the same UI locally without calling the model:
 
 ```bash
 npm install
@@ -39,37 +47,30 @@ npx wrangler d1 migrations apply saas-response-desk --local
 npx wrangler dev --local --ip 127.0.0.1 --port 8787
 ```
 
-Open http://127.0.0.1:8787. This local path does not need a Cloudflare account.
-
-In the UI: **Load synthetic demo** → **Analyze** → ask a follow-up → **Draft ticket** → **Load updated demo snapshot** → **Analyze** again. Refresh keeps the case and the chat. [DEMO.md](DEMO.md) walks through the sample advisory.
+Open http://127.0.0.1:8787. The badge reads **AI_MODE=mock**.
 
 ```bash
 npm run test
 npm run typecheck
-npm run test:e2e      # needs the local server
+npm run test:e2e      # local server, mock mode
 ```
 
 You can also upload an inventory JSON file that matches the sample shape in `fixtures/`.
 
 ## Cloudflare
 
+The deployed Worker is on the account `fengchun_fan@outlook.com`. D1 database `saas-response-desk` (`4f8fc7be-a996-4dd4-8c71-ca2590e17b9d`) holds the cases. Workflow `analysis-workflow` runs each analysis. Workers AI writes the brief and the chat replies.
+
 | Piece | Role |
 |---|---|
 | Workers | Serves the UI and the API. Each request is checked against the `srd_session` cookie. |
 | D1 | Stores cases, inventory snapshots, analysis results, and chat. Schema: `migrations/0001_init.sql`. |
-| Workflows | Runs analysis as durable steps. If a workflow cannot be created, the same steps run in the request. |
-| Workers AI | Writes the brief and chat replies when `AI_MODE=live`. Default model: `@cf/meta/llama-3.3-70b-instruct-fp8-fast`. |
-
-`wrangler dev --local` uses a local D1 database and mock AI. For a Cloudflare account:
-
-```bash
-npx wrangler login
-npx wrangler d1 create saas-response-desk
-```
-
-Put the returned `database_id` in `wrangler.toml` in place of `REPLACE_WITH_YOUR_D1_DATABASE_ID`, apply migrations with `--remote`, and set `AI_MODE=live`. When the app is served over HTTPS, set `SESSION_SECURE_COOKIE=true`.
+| Workflows | Runs validate, evaluate, brief, and persist. If a workflow cannot be created, the same steps run in the request. |
+| Workers AI | Writes the brief and chat replies when `AI_MODE=live`. |
 
 ```bash
 npm run build:ui
-npx wrangler deploy
+npx wrangler deploy --env production
 ```
+
+`wrangler dev --local` uses a local D1 database and does not call Workers AI.

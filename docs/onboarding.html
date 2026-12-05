@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>SaaS Response Desk — Onboarding</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 16mm 16mm 18mm;
+      }
+
+      * { box-sizing: border-box; }
+
+      html, body {
+        margin: 0;
+        padding: 0;
+        color: #1c2b33;
+        font-family: "Segoe UI", "IBM Plex Sans", sans-serif;
+        font-size: 11pt;
+        line-height: 1.4;
+      }
+
+      h1 {
+        font-size: 26pt;
+        line-height: 1.1;
+        margin: 0 0 6px;
+        letter-spacing: -0.02em;
+      }
+
+      h2 {
+        font-size: 15pt;
+        margin: 16px 0 6px;
+        padding-top: 4px;
+        color: #12323c;
+        page-break-after: avoid;
+      }
+
+      h3 {
+        font-size: 12pt;
+        margin: 14px 0 4px;
+        page-break-after: avoid;
+      }
+
+      p { margin: 0 0 8px; }
+
+      a { color: #0b6e8a; text-decoration: none; }
+
+      .kicker {
+        color: #0b6e8a;
+        font-size: 10pt;
+        font-weight: 650;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+      }
+
+      .lede {
+        font-size: 12.5pt;
+        color: #334851;
+        margin-bottom: 14px;
+      }
+
+      .url {
+        font-family: "Cascadia Mono", "Consolas", monospace;
+        font-size: 10.5pt;
+        background: #f3f7f8;
+        border: 1px solid #d5e1e6;
+        padding: 8px 10px;
+        margin: 8px 0 12px;
+      }
+
+      ol.steps { margin: 6px 0 10px; padding-left: 1.2em; }
+      ol.steps li { margin: 0 0 5px; }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 8px 0 12px;
+        font-size: 10pt;
+        page-break-inside: avoid;
+      }
+
+      th, td {
+        text-align: left;
+        vertical-align: top;
+        border-bottom: 1px solid #d5e1e6;
+        padding: 6px 8px 6px 0;
+      }
+
+      th { color: #4d626c; font-weight: 650; }
+
+      code, .mono {
+        font-family: "Cascadia Mono", "Consolas", monospace;
+        font-size: 9.5pt;
+      }
+
+      pre {
+        background: #f4f7f8;
+        border: 1px solid #d5e1e6;
+        padding: 8px 10px;
+        font-family: "Cascadia Mono", "Consolas", monospace;
+        font-size: 9pt;
+        line-height: 1.4;
+        white-space: pre-wrap;
+        page-break-inside: avoid;
+      }
+
+      .note {
+        border-left: 3px solid #0b6e8a;
+        background: #f4fafb;
+        padding: 8px 10px;
+        margin: 10px 0 12px;
+        page-break-inside: avoid;
+      }
+
+      .figure {
+        page-break-before: always;
+      }
+
+      .figure img {
+        width: 100%;
+        height: auto;
+        border: 1px solid #d5e1e6;
+      }
+
+      .caption {
+        color: #4d626c;
+        font-size: 9.5pt;
+        margin-top: 6px;
+      }
+
+      ul { margin: 4px 0 8px; padding-left: 1.15em; }
+      li { margin: 0 0 3px; }
+      ul.keep { page-break-inside: avoid; }
+    </style>
+  </head>
+  <body>
+    <p class="kicker">Onboarding</p>
+    <h1>SaaS Response Desk</h1>
+    <p class="lede">
+      A workspace for taking one dependency advisory and comparing it with the
+      services that might be running that package. This guide walks through one
+      sample case on the live site, then the local and deploy commands.
+    </p>
+
+    <div class="url">https://saas-response-desk.fengchun-fan.workers.dev</div>
+
+    <div class="note">
+      Confirm the header badge says <strong>AI_MODE=live</strong>. The evidence
+      table is computed by the Worker. The brief and the chat reply are written
+      by Workers AI, so the sentences change between runs. The counts do not.
+    </div>
+
+    <h2>1. Work one case</h2>
+    <p>
+      The bundled advisory is <span class="mono">DEMO-2026-001</span>, a sample
+      notice for the fictional package <span class="mono">@demo/scim-filter-parser</span>.
+      It is not a published CVE. Affected range: <span class="mono">&gt;=2.0.0 &lt;2.4.3</span>.
+      Fixed version reported by the advisory: <span class="mono">2.4.3</span>.
+    </p>
+    <ol class="steps">
+      <li>Click <strong>Load synthetic demo</strong>. A case appears in the list.</li>
+      <li>Click <strong>Analyze</strong>. Wait until the workflow steps read done and the evidence table fills in.</li>
+      <li>In chat, ask why the internal Slack worker still needs attention, then click <strong>Send</strong>.</li>
+      <li>Select <span class="mono">amer-scim-sync</span> and click <strong>Draft ticket</strong>. Copy or download the Markdown.</li>
+      <li>Click <strong>Load updated demo snapshot</strong>. Ask whether the case can be closed, then click <strong>Analyze</strong> again.</li>
+      <li>Refresh the page. The case and the chat remain. The ticket draft is generated again from the selected row.</li>
+    </ol>
+    <p>
+      Your browser holds an HttpOnly session cookie. Another browser does not see these cases.
+    </p>
+
+    <h2>2. How to read the table</h2>
+    <p>Each service gets three fields. Read the assessment column before the brief.</p>
+    <table>
+      <thead>
+        <tr><th>Field</th><th>Values</th><th>Meaning</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="mono">version_match</span></td>
+          <td>affected_range, outside_range, unknown</td>
+          <td>Whether the reported install sits in the advisory range. A stale row keeps its historical match.</td>
+        </tr>
+        <tr>
+          <td><span class="mono">coverage</span></td>
+          <td>fresh, stale, missing</td>
+          <td>Fresh means the observation is at most seven days older than the inventory <span class="mono">as_of</span>. Exactly seven days is fresh.</td>
+        </tr>
+        <tr>
+          <td><span class="mono">assessment</span></td>
+          <td>potentially_affected, not_in_affected_range, unknown</td>
+          <td>The result you act on. Missing or stale evidence stays unknown.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>First inventory</h3>
+    <table>
+      <thead>
+        <tr><th>Service</th><th>Reported version</th><th>Assessment</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>amer-scim-sync</td><td>2.4.1, direct, fresh</td><td>potentially_affected</td></tr>
+        <tr><td>emea-slack-worker</td><td>2.3.9, transitive via lifecycle-sdk, fresh</td><td>potentially_affected</td></tr>
+        <tr><td>apac-directory-sync</td><td>2.4.3, direct, fresh</td><td>not_in_affected_range</td></tr>
+        <tr><td>legacy-sso-bridge</td><td>version missing, inventory incomplete</td><td>unknown</td></tr>
+        <tr><td>emea-audit-exporter</td><td>2.4.1, observation older than seven days</td><td>unknown</td></tr>
+      </tbody>
+    </table>
+    <p>Summary: 2 potentially affected, 1 outside the range, 2 unknown.</p>
+    <p>
+      Follow-up for the EMEA worker stays on that transitive version. The service is internal.
+      That does not clear the row. The reply should not say Slack itself is vulnerable.
+    </p>
+    <p>
+      The ticket for AMER is filled from the evidence row: owner
+      <span class="mono">identity-amer@example.com</span>, evidence path
+      <span class="mono">inventory-v1/services/amer-scim-sync</span>, installed version 2.4.1,
+      and a verification checklist. Updating the reported inventory later does not close the case.
+    </p>
+
+    <h3>Updated inventory</h3>
+    <p>
+      Only the AMER service changes. Its reported version becomes 2.4.3, so that row moves
+      to not in the affected range. Both runs stay in the comparison.
+    </p>
+    <table>
+      <thead>
+        <tr><th>Snapshot</th><th>Potentially affected</th><th>Outside range</th><th>Unknown</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>inventory-v1</td><td>2</td><td>1</td><td>2</td></tr>
+        <tr><td>inventory-v2</td><td>1</td><td>2</td><td>2</td></tr>
+      </tbody>
+    </table>
+    <p>
+      The EMEA worker is still potentially affected. The legacy bridge and the audit exporter
+      are still unknown. A brief that says the case is fixed, the deploy is verified, or the
+      service is confirmed safe is wrong. Use the table.
+    </p>
+
+    <h2>3. What you can upload</h2>
+    <p>
+      <strong>Upload inventory JSON</strong> accepts the same shape as
+      <span class="mono">fixtures/inventory-v1.json</span>: a snapshot id, an <span class="mono">as_of</span> time,
+      and services with npm dependencies. The request must be under 100 KB, with at most
+      100 services and 2,000 dependencies. Malformed JSON is rejected. A new file creates a
+      new snapshot and, after Analyze, a new run. The previous run remains.
+    </p>
+
+    <div class="figure">
+      <h2>First analysis</h2>
+      <img src="demo/initial-triage.png" alt="Live evidence table after the first analysis" />
+      <p class="caption">
+        Live site after Load synthetic demo and Analyze. The table shows two potentially affected services, one outside the range, and two unknown. The brief and the chat reply were written by Workers AI for that run.
+      </p>
+    </div>
+
+    <div class="figure">
+      <h2>Ticket draft</h2>
+      <img src="demo/ticket.png" alt="Markdown ticket for the AMER SCIM bridge" />
+      <p class="caption">
+        Draft ticket for amer-scim-sync. The fields come from the evidence row and the advisory, not from the model.
+      </p>
+    </div>
+
+    <div class="figure">
+      <h2>Updated inventory</h2>
+      <img src="demo/updated-inventory.png" alt="Second analysis and run comparison" />
+      <p class="caption">
+        After the updated snapshot, AMER reports 2.4.3 and is outside the range. The comparison keeps both runs: 2 / 1 / 2, then 1 / 2 / 2.
+      </p>
+    </div>
+
+    <h2>4. Run it on your machine</h2>
+    <p>
+      Local mode does not call Workers AI and does not need a Cloudflare login.
+      The badge reads <strong>AI_MODE=mock</strong>.
+    </p>
+    <pre>npm install
+npm run build:ui
+npx wrangler d1 migrations apply saas-response-desk --local
+npx wrangler dev --local --ip 127.0.0.1 --port 8787</pre>
+    <p>Open http://127.0.0.1:8787 and use the same buttons as on the live site.</p>
+    <pre>npm run test
+npm run typecheck
+npm run test:e2e</pre>
+    <p>The browser smoke test needs the local server and expects mock mode.</p>
+
+    <h2>5. How the deployed site is put together</h2>
+    <p>The browser talks only to a Cloudflare Worker. A session cookie scopes every case.</p>
+    <table>
+      <thead>
+        <tr><th>Piece</th><th>Role</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Workers</td><td>Serves the UI and the API.</td></tr>
+        <tr><td>D1</td><td>Stores cases, inventory snapshots, analysis results, and chat.</td></tr>
+        <tr><td>Workflows</td><td>Runs validate, evaluate, brief, and persist for each analysis.</td></tr>
+        <tr><td>Workers AI</td><td>Writes the brief and chat replies when AI_MODE is live. Model: @cf/meta/llama-3.3-70b-instruct-fp8-fast.</td></tr>
+      </tbody>
+    </table>
+    <p>
+      Version matching is in <span class="mono">src/shared/evidence.ts</span>.
+      The model is instructed to repeat the assessment values and not to invent exploitability,
+      a CVSS score, or proof that a fix was deployed. If the model call fails, the table stays
+      and the brief is marked unavailable.
+    </p>
+    <p>To publish a new build of the live site:</p>
+    <pre>npm run build:ui
+npx wrangler deploy --env production</pre>
+    <p>
+      <span class="mono">[env.production]</span> in <span class="mono">wrangler.toml</span> sets
+      <span class="mono">AI_MODE=live</span>. A plain <span class="mono">wrangler dev --local</span>
+      stays on mock replies.
+    </p>
+
+    <h2>6. Limits to keep in mind</h2>
+    <ul class="keep">
+      <li>One ecosystem, npm, and one inventory shape. Exact stable versions only. Ranges, tags, and prereleases stay unknown.</li>
+      <li>The inventory is reported evidence. It does not prove what is running in production.</li>
+      <li>There is no ticket system, scanner, or SBOM import. The handoff is a Markdown file.</li>
+      <li>Workers AI wording varies. If a sentence disagrees with the assessment column, keep the column.</li>
+    </ul>
+  </body>
+</html>

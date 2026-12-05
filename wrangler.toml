@@ -9,12 +9,10 @@ directory = "./dist/client"
 binding = "ASSETS"
 not_found_handling = "single-page-application"
 
-# Placeholder — replace with your D1 database id after:
-#   npx wrangler d1 create saas-response-desk
 [[d1_databases]]
 binding = "DB"
 database_name = "saas-response-desk"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "4f8fc7be-a996-4dd4-8c71-ca2590e17b9d"
 migrations_dir = "migrations"
 
 [ai]
@@ -25,10 +23,33 @@ name = "analysis-workflow"
 binding = "ANALYSIS_WORKFLOW"
 class_name = "AnalysisWorkflow"
 
+# Local `wrangler dev` stays on sample replies. Tests do not call Workers AI.
 [vars]
 AI_MODE = "mock"
-# SESSION_SECURE_COOKIE = "true"  # set in production HTTPS
 
-# Account-specific; leave unset for local mock. For live Workers AI:
-# AI_MODE = "live"
-# and ensure the worker is deployed/run with AI binding enabled.
+# Deployed site: npx wrangler deploy --env production
+[env.production]
+name = "saas-response-desk"
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "saas-response-desk"
+database_id = "4f8fc7be-a996-4dd4-8c71-ca2590e17b9d"
+migrations_dir = "migrations"
+
+[env.production.ai]
+binding = "AI"
+
+[[env.production.workflows]]
+name = "analysis-workflow"
+binding = "ANALYSIS_WORKFLOW"
+class_name = "AnalysisWorkflow"
+
+[env.production.assets]
+directory = "./dist/client"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[env.production.vars]
+AI_MODE = "live"
+SESSION_SECURE_COOKIE = "true"
