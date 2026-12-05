@@ -1,163 +1,75 @@
 # SaaS Response Desk
 
-Synthetic AI-assisted vulnerability-response workspace on Cloudflare Workers.
+Workspace for triaging a dependency advisory against the integration services that might be running it.
 
-**Demo only.** Services, advisories, and package names are fictional. No real CVEs, no live SaaS credentials, no exploit execution.
+Load an advisory and a dependency inventory, see which services might be affected, ask follow-up questions, and draft a remediation ticket for the service owner. Assessments are based on the inventory you submit. A version match is not proof that the service is exploitable, that a fix has been deployed, or that the case can be closed.
+
+The bundled advisory and services are sample data (`DEMO-2026-001`, `@demo/scim-filter-parser`). They are not a published CVE.
 
 ## What it does
 
-1. Load a synthetic advisory + npm inventory for fictional integration workers.
-2. Run a **deterministic evidence engine** (authoritative assessments/counts).
-3. Coordinate analysis via **Cloudflare Workflows** (validate → evaluate → AI brief → persist), with a **sync fallback** for local mock.
-4. Generate an AI triage brief / follow-up chat (**Workers AI** in live mode; fixture responses in `AI_MODE=mock`).
-5. Draft an owner-specific Markdown ticket. Compare inventory-v1 vs inventory-v2 runs.
+1. Open a case from an advisory and an npm inventory.
+2. Match the package name and an exact installed version against the advisory range. Missing or stale evidence stays **unknown**.
+3. Write a short brief, then answer follow-up questions about that run.
+4. Draft a Markdown remediation ticket for one service.
+5. Load a newer inventory and compare it with the previous run.
 
-AI never overwrites assessments, ownership, or evidence.
+## Architecture
 
-## Stack
+The browser talks only to a Cloudflare Worker. A session cookie scopes every case.
 
-- TypeScript Cloudflare Worker (API + static assets)
-- React + Vite UI
-- D1 (sessions, cases, immutable snapshots, analysis runs/results, chat)
-- Workers AI (`@cf/meta/llama-3.3-70b-instruct-fp8-fast`, configurable in `src/shared/config.ts`)
-- Cloudflare Workflows (`AnalysisWorkflow`)
-- Zod + `semver`
+```
+React UI
+  → Worker API
+       → D1                  cases, inventory snapshots, analysis runs, chat
+       → Workflows           validate → evaluate → brief → persist
+       → Workers AI          brief and chat, when AI_MODE=live
+```
 
-## Install
+Version matching lives in `src/shared/evidence.ts`. It sets `version_match`, `coverage`, and `assessment`. The model writes the explanation and cannot change counts, owners, or evidence. If the model is unavailable, the evidence table remains and the brief is marked unavailable.
+
+`AI_MODE=mock` is the default in `wrangler.toml`. Mock mode does not call Workers AI. It returns the sample replies in `src/shared/prompts.ts`. The badge in the header shows the active mode.
+
+## How to use
 
 ```bash
-cd /agent/saas-response-desk   # or your clone path
 npm install
-```
-
-## Run locally in mock mode (no Cloudflare account required for Vitest)
-
-### Domain / integration checks (recommended first)
-
-```bash
-export AI_MODE=mock
-npm run test          # Vitest — evidence fixtures + pipeline/session tests
-npm run typecheck     # if wrangler types resolve in your environment
-```
-
-### Full local Worker UI (Wrangler local D1; AI_MODE=mock; no account token)
-
-Use `--local` so Wrangler does not try to open a remote AI proxy session (which requires `CLOUDFLARE_API_TOKEN`). In mock mode the AI binding is unused.
-
-```bash
-export AI_MODE=mock
 npm run build:ui
 npx wrangler d1 migrations apply saas-response-desk --local
 npx wrangler dev --local --ip 127.0.0.1 --port 8787
-# open http://127.0.0.1:8787
 ```
 
-Or split UI/API during development:
+Open http://127.0.0.1:8787. This local path does not need a Cloudflare account.
+
+In the UI: **Load synthetic demo** → **Analyze** → ask a follow-up → **Draft ticket** → **Load updated demo snapshot** → **Analyze** again. Refresh keeps the case and the chat. [DEMO.md](DEMO.md) walks through the sample advisory.
 
 ```bash
-# terminal A
-export AI_MODE=mock
-npx wrangler d1 migrations apply saas-response-desk --local
-npx wrangler dev --local --ip 127.0.0.1 --port 8787
-# terminal B
-npm run dev           # Vite on :5173 proxies /api → :8787
+npm run test
+npm run typecheck
+npm run test:e2e      # needs the local server
 ```
 
-**`AI_MODE=mock` is labeled prominently in the UI.** Mock mode exercises the same deterministic pipeline and documented fixture briefs/chat replies. It does **not** fulfill live-LLM verification.
+You can also upload an inventory JSON file that matches the sample shape in `fixtures/`.
 
-### Optional Playwright smoke
+## Cloudflare
 
-```bash
-# with wrangler dev already serving the app
-npx playwright install chromium   # first time
-npm run test:e2e
-```
+| Piece | Role |
+|---|---|
+| Workers | Serves the UI and the API. Each request is checked against the `srd_session` cookie. |
+| D1 | Stores cases, inventory snapshots, analysis results, and chat. Schema: `migrations/0001_init.sql`. |
+| Workflows | Runs analysis as durable steps. If a workflow cannot be created, the same steps run in the request. |
+| Workers AI | Writes the brief and chat replies when `AI_MODE=live`. Default model: `@cf/meta/llama-3.3-70b-instruct-fp8-fast`. |
 
-If the API is down, the smoke suite skips rather than failing the deterministic Vitest suite.
-
-## Live Workers AI configuration
-
-1. Cloudflare account with Workers AI enabled.
-2. Set `AI_MODE=live` in `wrangler.toml` `[vars]` or via dashboard/secrets.
-3. Keep the `AI` binding in `wrangler.toml` (`[ai] binding = "AI"`).
-4. Default model: `@cf/meta/llama-3.3-70b-instruct-fp8-fast` (`src/shared/config.ts` → `DEFAULT_AI_MODEL`).
-5. Create D1 and replace `database_id` placeholder:
+`wrangler dev --local` uses a local D1 database and mock AI. For a Cloudflare account:
 
 ```bash
 npx wrangler login
 npx wrangler d1 create saas-response-desk
-# paste database_id into wrangler.toml
-npx wrangler d1 migrations apply saas-response-desk --remote
 ```
 
-6. Deploy only when explicitly requested (this project was built **without** deploy):
+Put the returned `database_id` in `wrangler.toml` in place of `REPLACE_WITH_YOUR_D1_DATABASE_ID`, apply migrations with `--remote`, and set `AI_MODE=live`. When the app is served over HTTPS, set `SESSION_SECURE_COOKIE=true`.
 
 ```bash
 npm run build:ui
-npx wrangler deploy   # NOT run in the build session that produced this repo
-```
-
-Session cookies: HttpOnly + SameSite=Lax; set `SESSION_SECURE_COOKIE=true` (or serve HTTPS) so `Secure` is set in production. Local HTTP omits `Secure` unless forced.
-
-## Migrations
-
-```bash
-npx wrangler d1 migrations apply saas-response-desk --local
-npx wrangler d1 migrations apply saas-response-desk --remote
-```
-
-Schema: `migrations/0001_init.sql`.
-
-## Checks
-
-| Command | Purpose |
-|---|---|
-| `npm run test` | Vitest unit + integration (acceptance items) |
-| `npm run typecheck` | `tsc` for client/shared + worker |
-| `npm run build:ui` | Vite production build → `dist/client` |
-| `npm run test:e2e` | Playwright smoke (requires local server) |
-
-## Architecture
-
-```
-Browser (React)
-  └─ session cookie (srd_session, HttpOnly)
-       └─ Worker /api/*
-            ├─ D1: sessions, cases, snapshots, runs, results, chat
-            ├─ AnalysisWorkflow (or sync pipeline fallback)
-            │    validate/snapshot → evaluate → AI brief → persist
-            └─ Workers AI (live) / mock fixtures (AI_MODE=mock)
-Deterministic engine: src/shared/evidence.ts
-System prompts: src/shared/prompts.ts
-Fixtures: fixtures/{advisory,inventory-v1,inventory-v2,expected-v1,expected-v2}.json
-```
-
-## Two-minute walkthrough
-
-1. Open the app with `AI_MODE=mock`. Confirm the amber **AI_MODE=mock** badge.
-2. Click **Load synthetic demo** → case `DEMO-2026-001` appears.
-3. Click **Analyze**. Evidence table shows 2 potentially affected, 1 outside range, 2 unknown (matches `fixtures/expected-v1.json`).
-4. Ask in chat why the internal Slack worker needs attention; reply cites transitive range match.
-5. Select `amer-scim-sync` → **Draft ticket** → copy Markdown handoff.
-6. **Load updated demo snapshot** → Analyze again → AMER flips to not_in_affected_range; comparison retains both runs (`expected-v2.json`). Refresh keeps the session case/chat.
-
-## Known limits
-
-- Reported npm inventory only — not proof of exploitability, deploy state, or runtime mitigation.
-- One ecosystem (npm), one advisory schema, one inventory schema.
-- No Slack/ServiceNow writes, SBOM ingestion, RAG, scanning, or multi-agent tools.
-- Model output is explanatory; residual prompt-injection risk exists for prose only — assessments stay code-owned.
-- Workflow engine behavior on a real account should be re-verified after `wrangler login`; local path uses the sync pipeline fallback when Workflow create is unavailable.
-- Live Workers AI, remote D1, and deploy were **not** executed in the environment that authored this tree.
-
-## Project layout
-
-```
-fixtures/           # exact kit fixtures
-migrations/         # D1 SQL
-src/shared/         # evidence, zod schemas, prompts, ticket, config
-src/worker/         # API, auth, D1 repo, AI client, workflow
-src/client/         # React UI
-tests/unit|integration|e2e/
-PROMPTS.md          # build prompt + decisions + executed checks
+npx wrangler deploy
 ```

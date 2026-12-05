@@ -13,6 +13,6 @@
     "esModuleInterop": true,
     "types": ["vite/client", "@cloudflare/workers-types"]
   },
-  "include": ["src/client", "src/shared", "tests", "vite.config.ts", "vitest.config.ts"],
+  "include": ["src/client", "src/shared", "tests", "vite.config.ts", "vitest.config.ts", "worker-configuration.d.ts"],
   "exclude": ["src/worker/workflow/AnalysisWorkflow.ts"]
 }

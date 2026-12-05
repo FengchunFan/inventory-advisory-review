@@ -109,6 +109,7 @@ export function App() {
       comparisons: Array<{ run: RunRow; result: EvidenceResult | null }>;
     }>(`/api/cases/${caseId}/compare`);
     setCompare(cmp.comparisons);
+    await refreshCases();
   }
 
   async function loadRun(caseId: string, runId: string) {
@@ -210,8 +211,11 @@ export function App() {
           onClick={() =>
             withBusy(async () => {
               if (!selectedCaseId) return;
+              const latestSnapshot =
+                detail?.snapshots[detail.snapshots.length - 1];
               const out = await api<{
                 run_id: string;
+                mode?: string;
                 result?: EvidenceResult;
                 brief_text?: string;
                 brief_status?: string;
@@ -219,10 +223,33 @@ export function App() {
                 method: "POST",
                 body: JSON.stringify({
                   user_question: chatInput,
-                  use_workflow: false,
+                  snapshot_row_id: latestSnapshot?.id,
                 }),
               });
-              if (out.result) {
+              if (out.mode === "workflow") {
+                const deadline = Date.now() + 30_000;
+                while (Date.now() < deadline) {
+                  await new Promise((resolve) => setTimeout(resolve, 400));
+                  const polled = await api<{
+                    run: {
+                      status: string;
+                      brief_text?: string | null;
+                      brief_status: string;
+                    };
+                    result: EvidenceResult | null;
+                  }>(`/api/cases/${selectedCaseId}/runs/${out.run_id}`);
+                  if (
+                    polled.run.status === "completed" ||
+                    polled.run.status === "failed"
+                  ) {
+                    setResult(polled.result);
+                    setBrief(polled.run.brief_text ?? null);
+                    setBriefStatus(polled.run.brief_status);
+                    setSelectedRunId(out.run_id);
+                    break;
+                  }
+                }
+              } else if (out.result) {
                 setResult(out.result);
                 setBrief(out.brief_text ?? null);
                 setBriefStatus(out.brief_status ?? null);
@@ -377,6 +404,7 @@ export function App() {
                 <>
                   <div className="summary-row">
                     <span>run {result.run_id}</span>
+                    <span>snapshot {result.snapshot_id}</span>
                     <span>as_of {result.as_of}</span>
                     <span>affected {result.summary.potentially_affected}</span>
                     <span>

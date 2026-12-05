@@ -1,6 +1,6 @@
 /**
- * Application system prompts (separate from PROMPTS.md development history).
- * These are sent to Workers AI in live mode and mirrored by mock fixtures.
+ * Prompts sent to Workers AI in live mode.
+ * Mock mode uses the sample replies in this file instead of calling the model.
  */
 
 import type { Advisory, EvidenceResult } from "./schemas";

@@ -192,12 +192,17 @@ export async function handleApi(
           user_question?: string;
           use_workflow?: boolean;
         };
-        let snapshotRowId = body.snapshot_row_id;
-        if (!snapshotRowId) {
-          const snaps = await repo.listSnapshots(env.DB, caseId, sessionId);
-          const first = (snaps.results ?? [])[0] as { id: string } | undefined;
-          if (!first) return err(400, "No inventory snapshot", setCookie);
-          snapshotRowId = first.id;
+        const snaps = await repo.listSnapshots(env.DB, caseId, sessionId);
+        const snapList = (snaps.results ?? []) as Array<{ id: string }>;
+        if (snapList.length === 0) {
+          return err(400, "No inventory snapshot", setCookie);
+        }
+        // Default to the newest snapshot so a loaded v2 inventory is analyzed
+        // instead of silently reusing the original run.
+        const snapshotRowId =
+          body.snapshot_row_id ?? snapList[snapList.length - 1]?.id;
+        if (!snapshotRowId || !snapList.some((s) => s.id === snapshotRowId)) {
+          return err(404, "Snapshot not found", setCookie);
         }
 
         const { runId, created } = await repo.createOrGetRun(
